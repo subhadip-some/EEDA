@@ -125,8 +125,20 @@ EEDA/
 ├── static/
 │   ├── app.js              # Frontend interactions
 │   └── style.css           # Application styling
+├── examples/
+│   └── Telco-Customer-Churn_EDA_Report.pdf
 └── README.md               # Project documentation
 ```
+
+---
+
+## Example EDA Report
+
+A generated EDA report for the Telco Customer Churn dataset is available in the repository:
+
+- [Telco Customer Churn EDA Report](examples/Telco-Customer-Churn_EDA_Report.pdf)
+
+The PDF demonstrates EEDA's report output, including dataset statistics, cleaning history, chart interpretations, conclusions, and recommendations.
 
 ---
 
