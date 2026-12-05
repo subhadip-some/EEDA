@@ -1680,7 +1680,7 @@ input[type="checkbox"] {
 
 @media (max-width: 680px) {
     body {
-        min-width: 360px;
+        min-width: 320px;
     }
 
     .outlier-controls {
@@ -1778,12 +1778,40 @@ input[type="checkbox"] {
         padding-left: 54px;
     }
 
-    .section-heading {
-        gap: 12px;
+    .workspace > .section-heading {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: center;
+        gap: 8px 12px;
+        text-align: center;
+    }
+
+    .workspace > .section-heading > div:first-child {
+        grid-column: 1 / -1;
+        width: 100%;
+    }
+
+    .workspace > .section-heading h2 {
+        font-size: clamp(17px, 5vw, 20px);
+        line-height: 1.25;
+    }
+
+    .workspace > .section-heading .section-description {
+        max-width: 36rem;
+        margin-right: auto;
+        margin-left: auto;
+        font-size: clamp(11px, 3.3vw, 13px);
     }
 
     .text-button {
         white-space: nowrap;
+    }
+
+    .workspace > .section-heading .text-button {
+        width: 100%;
+        min-width: 0;
+        white-space: normal;
+        line-height: 1.35;
     }
 
     .feature-heading {
@@ -3878,4 +3906,239 @@ body.sidebar-open {
     border-color: rgba(168, 104, 104, 0.5);
     background: rgba(168, 104, 104, 0.14);
     color: #fff;
+}
+
+    .right-sidebar {
+        width: min(420px, 100vw);
+        height: 100vh;
+        height: 100dvh;
+    }
+
+    .right-sidebar-inner {
+        gap: 14px;
+        padding: 18px 20px;
+    }
+
+    .right-sidebar-inner .section-heading {
+        display: block;
+        text-align: center;
+    }
+
+    .right-sidebar-inner .section-heading > div:first-child {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .right-sidebar-inner .section-heading .section-kicker {
+        font-size: clamp(7px, 2.4vw, 9px);
+        letter-spacing: .6px;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+    }
+
+    .right-sidebar-inner .section-heading h2 {
+        margin: 8px 0;
+        font-size: clamp(18px, 5.4vw, 22px);
+        line-height: 1.25;
+        overflow-wrap: anywhere;
+    }
+
+    .right-sidebar-inner .section-heading .section-description {
+        max-width: 32rem;
+        margin: 0 auto;
+        font-size: clamp(12px, 3.5vw, 14px);
+        line-height: 1.5;
+    }
+
+    .right-sidebar-inner .plan-progress {
+        max-width: 220px;
+        margin: 12px auto 8px;
+        font-size: 10px;
+    }
+
+    .right-sidebar-inner .plan-progress-bar {
+        max-width: 220px;
+        margin: 0 auto 14px;
+    }
+
+    .right-sidebar-inner .feature-heading {
+        align-items: center;
+        text-align: center;
+    }
+
+    .right-sidebar-inner .feature-heading > div {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .right-sidebar-inner .feature-heading .table-title {
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .right-sidebar-inner .feature-heading .section-description {
+        margin: 8px auto 0;
+        font-size: clamp(12px, 3.4vw, 13px);
+        line-height: 1.45;
+    }
+
+    .right-sidebar-inner .plan-item {
+        display: grid;
+        grid-template-areas:
+            "checkbox kind delete"
+            "text text text";
+        grid-template-columns: 16px minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 8px 10px;
+        padding: 10px;
+    }
+
+    .right-sidebar-inner .plan-item .plan-checkbox {
+        grid-area: checkbox;
+    }
+
+    .right-sidebar-inner .plan-item .plan-kind {
+        grid-area: kind;
+        justify-self: start;
+        font-size: 8px;
+    }
+
+    .right-sidebar-inner .plan-item .plan-text {
+        grid-area: text;
+        font-size: clamp(12px, 3.4vw, 13px);
+        line-height: 1.45;
+    }
+
+    .right-sidebar-inner .plan-item .plan-delete {
+        grid-area: delete;
+        justify-self: end;
+    }
+
+    .right-sidebar-inner .plan-add-controls {
+        flex-direction: column;
+    }
+
+    .right-sidebar-inner .plan-add-controls button {
+        width: 100%;
+    }
+
+    .right-sidebar-inner .plan-empty {
+        font-size: clamp(12px, 3.4vw, 13px);
+        line-height: 1.45;
+    }
+
+.activity-log-toggle {
+    display: inline-flex;
+}
+
+.utility-panel-tabs {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 8px;
+    padding: 14px 56px 12px 20px;
+    border-bottom: 1px solid var(--line);
+}
+
+.utility-panel-tab {
+    flex: 1;
+    min-height: 38px;
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    color: var(--muted);
+    background: var(--paper);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .5px;
+}
+
+.utility-panel-tab[aria-selected="true"] {
+    border-color: var(--cp-cyan);
+    color: var(--cp-cyan);
+    background: rgba(0, 255, 255, 0.08);
+}
+
+.activity-panel {
+    min-height: 0;
+}
+
+.activity-panel .action-log-panel {
+    display: flex;
+    min-height: 0;
+    flex: 1;
+    flex-direction: column;
+    margin: 0;
+}
+
+.activity-panel .action-log-list {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+    overflow-y: auto;
+}
+
+.topbar {
+    position: fixed;
+    inset: 0 0 auto 244px;
+    z-index: 50;
+}
+
+.right-sidebar {
+    top: 67px;
+    height: calc(100vh - 67px);
+    height: calc(100dvh - 67px);
+}
+
+.main-content {
+    padding-top: 67px;
+}
+
+body.sidebar-open {
+    overflow: hidden;
+}
+
+@media (max-width: 920px) {
+    .topbar {
+        left: 205px;
+    }
+}
+
+@media (max-width: 680px) {
+    .app-shell {
+        padding-top: 49px;
+    }
+
+    .topbar {
+        left: 0;
+        height: 49px;
+        gap: 6px;
+        padding: 0 12px;
+    }
+
+    .right-sidebar {
+        top: 49px;
+        height: calc(100vh - 49px);
+        height: calc(100dvh - 49px);
+    }
+
+    .main-content {
+        padding-top: 0;
+    }
+
+    .activity-log-toggle {
+        min-width: 0;
+        padding: 7px 8px;
+        font-size: 10px;
+        white-space: nowrap;
+    }
+
+    .utility-panel-tabs {
+        padding-right: 52px;
+        padding-left: 16px;
+    }
+
+    .right-sidebar-inner {
+        padding-right: 16px;
+        padding-left: 16px;
+    }
 }

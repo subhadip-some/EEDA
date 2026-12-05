@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b1020">
   <title>EEDA (Eazy EDA)</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=4) }}">
 </head>
 <body>
   <div class="app-shell">
@@ -31,17 +31,6 @@
         </div>
       </nav>
 
-      <div class="action-log-panel" aria-label="User action history">
-        <div class="action-log-heading">
-          <span>ACTIVITY</span>
-          <button id="clear-action-log" type="button" aria-label="Clear action history">Clear</button>
-        </div>
-        <div id="action-log-list" class="action-log-list">
-          <span class="action-log-empty">No actions yet</span>
-        </div>
-        <button id="undo-last-action" class="button action-undo-button" type="button" disabled>↶ Undo last action</button>
-      </div>
-
       <div class="sidebar-bottom">
         <div class="privacy-note"><span class="privacy-icon">↗</span><span>Your data stays in this app session and is never saved to disk.</span></div>
         <div class="version-label">EEDA <span>·</span> EASY EDA</div>
@@ -50,9 +39,8 @@
 
     <main class="main-content">
       <header class="topbar">
-        <div class="breadcrumb">Workspace <span>/</span> <strong>Untitled analysis</strong></div>
         <a class="guide-link" href="/guide.txt" target="_blank" rel="noreferrer"><span aria-hidden="true">?</span> Quick guide</a>
-        <button class="plan-toggle-btn" id="toggle-planning-sidebar" type="button" aria-label="Open EDA plan sidebar" title="Open EDA plan sidebar"><span class="plan-icon">📁</span> <span>PLAN</span></button>
+        <button class="plan-toggle-btn activity-log-toggle" id="toggle-activity-log" type="button" aria-label="Open Activity/Plan menu" title="Open Activity/Plan menu" aria-controls="planning-sidebar" aria-expanded="false">ACTIVITY/PLAN</button>
       </header>
 
       <div class="content-wrap">
@@ -583,9 +571,13 @@
       </div>
     </main>
 
-    <aside class="right-sidebar" id="planning-sidebar" hidden>
-      <button class="sidebar-close" id="close-planning-sidebar" type="button" aria-label="Close EDA plan sidebar">✕</button>
-      <div class="right-sidebar-inner">
+    <aside class="right-sidebar" id="planning-sidebar" aria-label="Plan and activity menu" hidden>
+      <button class="sidebar-close" id="close-planning-sidebar" type="button" aria-label="Close Plan and Activity menu">✕</button>
+      <nav class="utility-panel-tabs" role="tablist" aria-label="Plan and activity">
+        <button class="utility-panel-tab" id="planning-tab" type="button" role="tab" aria-controls="planning-panel" aria-selected="true">PLAN</button>
+        <button class="utility-panel-tab" id="activity-tab" type="button" role="tab" aria-controls="activity-panel" aria-selected="false">ACTIVITY</button>
+      </nav>
+      <div class="right-sidebar-inner" id="planning-panel" role="tabpanel" aria-labelledby="planning-tab">
         <div class="section-heading">
           <div>
             <span class="section-kicker">STEP 00 <span>·</span> PLAN BEFORE YOU EXECUTE</span>
@@ -629,6 +621,18 @@
           </div>
         </div>
       </div>
+      <div class="right-sidebar-inner activity-panel" id="activity-panel" role="tabpanel" aria-labelledby="activity-tab" hidden>
+        <div class="action-log-panel" id="action-log-panel" aria-label="User action history">
+          <div class="action-log-heading">
+            <span>ACTIVITY</span>
+            <button id="clear-action-log" type="button" aria-label="Clear action history">Clear</button>
+          </div>
+          <div id="action-log-list" class="action-log-list">
+            <span class="action-log-empty">No actions yet</span>
+          </div>
+          <button id="undo-last-action" class="button action-undo-button" type="button" disabled>↶ Undo last action</button>
+        </div>
+      </div>
     </aside>
   </div>
   <dialog class="report-dialog" id="report-dialog" aria-labelledby="report-dialog-title">
@@ -670,6 +674,6 @@
       </div>
     </form>
   </dialog>
-  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='app.js', v=2) }}" defer></script>
 </body>
 </html>

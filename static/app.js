@@ -905,12 +905,6 @@ async function uploadFile(file) {
         updateChartControls();
         setStep("clean");
         $("#chart-result").innerHTML = '<div class="chart-empty"><div class="chart-empty-icon" aria-hidden="true">⌁</div><strong>Your next insight starts here</strong><span>Pick a chart and create a visualization.</span></div>';
-        const planSidebar = $("#planning-sidebar");
-        if (planSidebar) {
-            planSidebar.hidden = false;
-            planSidebar.classList.add("visible");
-            document.body.classList.add("sidebar-open");
-        }
         fetchPlan();
         trackAction(`Uploaded ${file.name} — ${formatNumber(data.row_count)} rows, ${formatNumber(data.column_count)} columns`, "info");
         toast(`Loaded ${formatNumber(data.row_count)} rows and ${formatNumber(data.column_count)} columns.`, "success");
@@ -1646,22 +1640,38 @@ window.addEventListener("error", (event) => {
     console.error("[EEDA Plan] Global JS error:", event.message, "at", event.filename, ":", event.lineno);
 });
 
-function togglePlanningSidebar() {
-    console.log("[EEDA Plan] Toggle sidebar clicked");
+function selectUtilityTab(tab) {
+    const sidebar = $("#planning-sidebar");
+    const showPlan = tab === "plan";
+    sidebar.dataset.activeTab = tab;
+    $("#planning-panel").hidden = !showPlan;
+    $("#activity-panel").hidden = showPlan;
+    $("#planning-tab").setAttribute("aria-selected", String(showPlan));
+    $("#activity-tab").setAttribute("aria-selected", String(!showPlan));
+    const isOpen = sidebar.classList.contains("visible");
+    $("#toggle-activity-log").setAttribute("aria-expanded", String(isOpen));
+    if (showPlan) fetchPlan();
+}
+
+function toggleUtilitySidebar(tab) {
+    console.log(`[EEDA] Toggle ${tab} panel`);
     const sidebar = $("#planning-sidebar");
     if (!sidebar) {
-        console.error("[EEDA Plan] Sidebar element not found!");
+        console.error("[EEDA] Utility sidebar not found!");
         return;
     }
-    const isOpen = sidebar.classList.contains("visible");
-    if (isOpen) {
+    if (sidebar.classList.contains("visible") && sidebar.dataset.activeTab === tab) {
         closePlanningSidebar();
-    } else {
-        sidebar.hidden = false;
-        sidebar.classList.add("visible");
-        document.body.classList.add("sidebar-open");
-        fetchPlan();
+        return;
     }
+    sidebar.hidden = false;
+    sidebar.classList.add("visible");
+    document.body.classList.add("sidebar-open");
+    selectUtilityTab(tab);
+}
+
+function toggleActivityLog() {
+    toggleUtilitySidebar("activity");
 }
 
 function closePlanningSidebar() {
@@ -1670,12 +1680,13 @@ function closePlanningSidebar() {
     sidebar.classList.remove("visible");
     sidebar.hidden = true;
     document.body.classList.remove("sidebar-open");
+    $("#toggle-activity-log").setAttribute("aria-expanded", "false");
 }
 
 // Click outside backdrop to close
 document.addEventListener("click", (event) => {
     const sidebar = $("#planning-sidebar");
-    const toggle = $("#toggle-planning-sidebar");
+    const toggle = $("#toggle-activity-log");
     if (!sidebar || sidebar.hidden) return;
     if (!sidebar.contains(event.target) && !toggle.contains(event.target)) {
         closePlanningSidebar();
@@ -1692,6 +1703,8 @@ document.addEventListener("keydown", (event) => {
     }
 });
 
-$("#toggle-planning-sidebar").addEventListener("click", togglePlanningSidebar);
 $("#close-planning-sidebar").addEventListener("click", closePlanningSidebar);
+$("#toggle-activity-log").addEventListener("click", toggleActivityLog);
+$("#planning-tab").addEventListener("click", () => selectUtilityTab("plan"));
+$("#activity-tab").addEventListener("click", () => selectUtilityTab("activity"));
 
