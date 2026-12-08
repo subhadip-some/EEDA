@@ -932,6 +932,34 @@ input[type="checkbox"] {
     font-family: "DM Mono", Consolas, monospace;
 }
 
+/* ===== Elegantly aligned dtype-table columns (Image 1) ===== */
+.dtype-table {
+    table-layout: fixed;
+}
+
+.dtype-table th:nth-child(1),
+.dtype-table td:nth-child(1) {
+    width: 34%;
+    text-align: left;
+}
+
+.dtype-table th:nth-child(2),
+.dtype-table td:nth-child(2) {
+    width: 20%;
+    text-align: center;
+}
+
+.dtype-table th:nth-child(3),
+.dtype-table td:nth-child(3) {
+    width: 46%;
+    text-align: right;
+}
+
+.dtype-table td:nth-child(3) .dtype-conversion-controls {
+    justify-content: flex-end;
+    gap: 10px;
+}
+
 .dtype-conversion-controls {
     display: flex;
     align-items: center;
@@ -1015,7 +1043,8 @@ input[type="checkbox"] {
 }
 
 .missing-value-controls,
-.encoding-controls {
+.encoding-controls,
+.duplicate-controls {
     display: flex;
     align-items: end;
     gap: 12px;
@@ -1096,7 +1125,8 @@ input[type="checkbox"] {
     white-space: nowrap;
 }
 
-.outlier-result {
+.outlier-result,
+.duplicate-result {
     margin-top: 14px;
     padding-top: 12px;
     border-top: 1px solid #edf0f4;
@@ -3001,7 +3031,9 @@ thead th {
     border-color: rgba(0, 255, 255, 0.13);
     border-radius: 0;
     color: var(--cp-cyan);
-    background: rgba(0, 255, 255, 0.055);
+    background: var(--cp-black);
+    border-bottom: 2px solid var(--cp-cyan);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.55);
 }
 
 td {
@@ -4177,5 +4209,69 @@ body.sidebar-open {
     .right-sidebar-inner {
         padding-right: 16px;
         padding-left: 16px;
+    }
+}
+
+/* ===== Mobile fixes: responsive & glitch-free (max-width: 480px) ===== */
+@media (max-width: 480px) {
+    /* Slightly tighter vertical padding */
+    .content-wrap {
+        padding: 40px 4% 24px;
+    }
+
+    /* Bigger touch targets */
+    .button,
+    .dtype-convert-button,
+    .page-button {
+        min-height: 44px;
+        font-size: 11px;
+    }
+
+    .control-field input,
+    .control-field select,
+    .dtype-conversion-controls select {
+        height: 44px;
+        font-size: 11px;
+    }
+
+    .selection-count,
+    .row-count {
+        font-size: 10px;
+    }
+
+    /* Save vertical space on scrollable tables */
+    .dtype-table-scroll,
+    .table-scroll,
+    .statistics-scroll {
+        max-height: 160px;
+    }
+
+    /* Explicit horizontal "slider" bar so wide tables scroll sideways instead of squashing */
+    .table-scroll,
+    .dtype-table-scroll,
+    .statistics-scroll {
+        overflow-x: auto;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    /* Feature-selection chips: let column names wrap (chips are in a flex-wrap container) */
+    .feature-option {
+        white-space: normal;
+        overflow-wrap: anywhere;
+        text-overflow: clip;
+        max-width: none;
+    }
+
+    /* dtype-table convert cell: stack dropdown + button vertically on phones */
+    .dtype-table td:nth-child(3) .dtype-conversion-controls {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+    }
+
+    .dtype-conversion-controls select {
+        min-width: auto;
+        width: 100%;
     }
 }
