@@ -341,6 +341,7 @@ function renderAnalysis(data) {
     renderColumnTypes(data);
     renderDataQuality(data);
     renderMissingValueControls(data);
+    renderDuplicateControls(data);
     renderOneHotControls(data);
     renderOutlierControls(data);
 }
@@ -482,6 +483,34 @@ async function applyOutlierAction() {
     }
 }
 
+async function handleDuplicates() {
+    if (!state.datasetId) return;
+    const action = $("#duplicate-action").value;
+    clearMessage();
+    try {
+        const data = await api("/api/handle-duplicates", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                dataset_id: state.datasetId,
+                action,
+            }),
+        });
+        state.selectedRows.clear();
+        state.selectedColumns.clear();
+        renderTable(data);
+        trackAction(`Handled duplicate rows: ${action}`, "success");
+        toast(data.message || "Duplicate rows handled.", "success");
+        const result = $("#duplicate-result");
+        if (result) {
+            result.hidden = false;
+            result.innerHTML = `<span class="outlier-empty">${data.message}</span>`;
+        }
+    } catch (error) {
+        showMessage(error.message);
+    }
+}
+
 function renderMissingValueControls(data) {
     const columnSelect = $("#missing-column");
     const actionSelect = $("#missing-action");
@@ -511,7 +540,21 @@ function renderMissingValueControls(data) {
     updateMissingActions();
 }
 
-function renderOneHotControls(data) {
+function renderDuplicateControls(data) {
+    const select = $("#duplicate-action");
+    const button = $("#apply-duplicates");
+    const result = $("#duplicate-result");
+    if (!select || !button) return;
+
+    const duplicateCount = data.duplicate_rows ?? 0;
+    button.disabled = duplicateCount === 0;
+    if (result) {
+        result.hidden = true;
+        result.replaceChildren();
+    }
+}
+
+async function renderOneHotControls(data) {
     const columnSelect = $("#onehot-columns");
     const encodeButton = $("#apply-onehot-encoding");
     if (!columnSelect || !encodeButton) return;
@@ -1620,6 +1663,7 @@ $("#keep-columns").addEventListener("click", () => changeColumns("keep"));
 $("#missing-column").addEventListener("change", updateMissingActions);
 $("#missing-action").addEventListener("change", updateMissingConstantField);
 $("#apply-missing-value").addEventListener("click", applyMissingValueAction);
+$("#apply-duplicates").addEventListener("click", handleDuplicates);
 $("#apply-onehot-encoding").addEventListener("click", encodeCategoricalColumns);
 $("#encoding-method").addEventListener("change", updateEncodingMethod);
 $("#outlier-method").addEventListener("change", updateOutlierSettings);

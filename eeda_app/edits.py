@@ -384,3 +384,47 @@ def encode_categorical_columns():
     if method == "label":
         response["encoding_map"] = encoding_map
     return jsonify(response)
+
+
+@blueprint.post("/api/handle-duplicates")
+def handle_duplicate_rows():
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return error_response("A JSON duplicate-row request is required.")
+
+    dataset_id = data.get("dataset_id")
+    frame = find_dataset(dataset_id)
+    if frame is None:
+        return error_response("Dataset not found. Upload it again to continue.", 404)
+
+    action = data.get("action")
+    valid_actions = ("keep_first", "keep_last", "remove_all")
+    if action not in valid_actions:
+        return error_response("Choose a valid duplicate action.")
+
+    duplicate_count = int(frame.duplicated().sum())
+    if duplicate_count == 0:
+        return error_response("No duplicate rows to handle.")
+
+    updated_frame = frame.copy()
+    if action == "keep_first":
+        updated_frame = updated_frame.drop_duplicates(keep="first")
+    elif action == "keep_last":
+        updated_frame = updated_frame.drop_duplicates(keep="last")
+    else:
+        # remove_all: drop every row that belongs to a duplicate group
+        updated_frame = updated_frame[~updated_frame.duplicated(keep=False)]
+
+    removed_count = len(frame) - len(updated_frame)
+
+    description = f"Handled duplicate rows ({action})"
+    push_undo_action(dataset_id, description, frame)
+    datasets[dataset_id] = updated_frame
+    _invalidate_column_cache(dataset_id)
+    _invalidate_stats_cache(dataset_id)
+    response = make_dataset_response(dataset_id, updated_frame)
+    response["message"] = (
+        f"Removed {removed_count} duplicate row{'s' if removed_count != 1 else ''} "
+        f"({action.replace('_', ' ')})."
+    )
+    return jsonify(response)

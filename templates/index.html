@@ -267,6 +267,27 @@
             </div>
           </div>
 
+          <div class="feature-card" id="handle-duplicates-card">
+            <div class="feature-heading">
+              <div>
+                <div class="table-title"><span class="table-spark">✳</span><strong>Handle duplicate rows</strong></div>
+                <p class="section-description">Detect and remove duplicate rows from the working dataset. This action can be undone.</p>
+              </div>
+            </div>
+            <div class="duplicate-controls">
+              <label class="control-field">
+                <span>ACTION</span>
+                <select id="duplicate-action">
+                  <option value="keep_first">Keep first occurrence</option>
+                  <option value="keep_last">Keep last occurrence</option>
+                  <option value="remove_all">Remove all duplicates</option>
+                </select>
+              </label>
+              <button class="button button-primary" id="apply-duplicates" type="button" disabled>Apply</button>
+            </div>
+            <div id="duplicate-result" class="duplicate-result" role="status" hidden></div>
+          </div>
+
           <div class="feature-card" id="outlier-detection-card">
             <div class="feature-heading">
               <div>
