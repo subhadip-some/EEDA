@@ -8,6 +8,8 @@ The goal is simple: spend less time writing analysis code and more time understa
 
 **Project Status:** 🚧 Actively under development. Features, improvements, and documentation are continuously evolving.
 
+**Live Application:** [https://eeda-ecwn.onrender.com](https://eeda-ecwn.onrender.com)
+
 ---
 
 ## Features
@@ -15,7 +17,7 @@ The goal is simple: spend less time writing analysis code and more time understa
 - **Dataset loading:** Upload CSV files up to 16 MB.
 - **Data inspection:** View shape, column names, types, missing values, duplicate rows, and summary statistics.
 - **Column classification:** Detect identifier-like, continuous, discrete, and categorical fields.
-- **Data preparation:** Filter columns, handle missing values, and apply encoding options.
+- **Data preparation:** Filter columns, handle missing values, convert columns to nullable integer/float, string, boolean, datetime, or category types, and apply encoding options. Invalid conversions are rejected, and successful conversions can be undone.
 - **Action tracking:** Undo edits, compare states, and reset the working dataset.
 - **Visualization tools:** Generate histograms, KDE plots, violin plots, box plots, count plots, scatter plots, stacked and grouped bar plots, strip plots, bar plots, line charts, and correlation heatmaps.
 - **Outlier handling:** Detect and treat outliers using common statistical methods.

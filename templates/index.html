@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b1020">
   <title>EEDA (Eazy EDA)</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=4) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=6) }}">
 </head>
 <body>
   <div class="app-shell">
@@ -98,6 +98,27 @@
               </div>
             </div>
             <div class="feature-list" id="feature-list" aria-label="Dataset columns"></div>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-heading">
+              <div>
+                <div class="table-title"><span class="table-spark">✳</span><strong>Column data types</strong></div>
+                <p class="section-description">Convert columns to a supported dtype. Invalid values are rejected and leave the dataset unchanged.</p>
+              </div>
+            </div>
+            <div class="dtype-table-scroll">
+              <table class="dtype-table">
+                <thead>
+                  <tr>
+                    <th scope="col">COLUMN</th>
+                    <th scope="col">CURRENT TYPE</th>
+                    <th scope="col">CONVERT TYPE</th>
+                  </tr>
+                </thead>
+                <tbody id="column-dtypes-body"></tbody>
+              </table>
+            </div>
           </div>
 
           <div class="data-card">

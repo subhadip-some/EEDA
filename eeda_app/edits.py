@@ -18,6 +18,82 @@ from .core import (
 
 blueprint = Blueprint("edits", __name__)
 
+CONVERTIBLE_DTYPES = ("Int64", "Float64", "string", "boolean", "datetime", "category")
+
+
+def _invalid_values_message(series, invalid_mask, expected):
+    examples = series.loc[invalid_mask].astype("string").drop_duplicates().head(5).tolist()
+    return f"{expected} Cannot convert values: {', '.join(repr(value) for value in examples)}."
+
+
+def _convert_series_dtype(series, target_dtype):
+    if target_dtype == "string":
+        return series.astype("string")
+    if target_dtype == "category":
+        return series.astype("category")
+    if target_dtype in ("Int64", "Float64"):
+        numeric_input = series.replace(r"^\s*$", pd.NA, regex=True)
+        numeric = pd.to_numeric(numeric_input, errors="coerce")
+        invalid = numeric_input.notna() & numeric.isna()
+        if invalid.any():
+            raise ValueError(_invalid_values_message(series, invalid, "Expected numeric values."))
+        if target_dtype == "Int64":
+            fractional = numeric.notna() & numeric.mod(1).ne(0)
+            if fractional.any():
+                raise ValueError(_invalid_values_message(
+                    series,
+                    fractional,
+                    "Expected whole-number values for Int64.",
+                ))
+        try:
+            return numeric.astype(target_dtype)
+        except (TypeError, ValueError, OverflowError) as error:
+            raise ValueError(f"Values cannot be represented as {target_dtype}: {error}") from error
+    if target_dtype == "boolean":
+        converted = []
+        invalid = []
+        boolean_values = {
+            "true": True,
+            "false": False,
+            "yes": True,
+            "no": False,
+            "y": True,
+            "n": False,
+            "1": True,
+            "0": False,
+            "1.0": True,
+            "0.0": False,
+        }
+        for value in series:
+            if pd.isna(value):
+                converted.append(pd.NA)
+                invalid.append(False)
+                continue
+            normalized = str(value).strip().casefold()
+            if normalized not in boolean_values:
+                converted.append(pd.NA)
+                invalid.append(True)
+                continue
+            converted.append(boolean_values[normalized])
+            invalid.append(False)
+        invalid_mask = pd.Series(invalid, index=series.index)
+        if invalid_mask.any():
+            raise ValueError(_invalid_values_message(
+                series,
+                invalid_mask,
+                "Expected true/false, yes/no, y/n, or 1/0 values.",
+            ))
+        return pd.Series(converted, index=series.index, dtype="boolean")
+    if target_dtype == "datetime":
+        converted = pd.to_datetime(series, errors="coerce")
+        invalid = series.notna() & converted.isna()
+        if invalid.any():
+            raise ValueError(_invalid_values_message(series, invalid, "Expected valid datetime values."))
+        if not pd.api.types.is_datetime64_any_dtype(converted.dtype):
+            raise ValueError("Datetime values use incompatible time zones and cannot share one dtype.")
+        return converted
+    raise ValueError("Choose a supported target dtype.")
+
 
 @blueprint.post("/api/missing-values")
 def handling_missing_values():
@@ -88,6 +164,44 @@ def handling_missing_values():
     response = make_dataset_response(dataset_id, updated_frame)
     response["message"] = f"Handled {missing_count} missing value{'s' if missing_count != 1 else ''} in {column}."
     return jsonify(response)
+
+
+@blueprint.post("/api/convert-dtype")
+def convert_column_dtype():
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return error_response("A JSON type-conversion request is required.", 400)
+
+    dataset_id = data.get("dataset_id")
+    frame = find_dataset(dataset_id)
+    if frame is None:
+        return error_response("Dataset not found. Upload it again to continue.", 404)
+
+    column = data.get("column")
+    target_dtype = data.get("target_dtype")
+    if not isinstance(column, str) or column not in frame.columns:
+        return error_response("Choose a valid column.", 400)
+    if target_dtype not in CONVERTIBLE_DTYPES:
+        return error_response("Choose a supported target dtype.", 400)
+    if str(frame[column].dtype) == target_dtype:
+        return error_response(f"{column} already uses the {target_dtype} dtype.", 409)
+
+    try:
+        converted = _convert_series_dtype(frame[column], target_dtype)
+    except (TypeError, ValueError, OverflowError) as error:
+        return error_response(str(error), 400)
+
+    updated_frame = frame.copy()
+    updated_frame[column] = converted
+    description = f"Converted {column} from {frame[column].dtype} to {target_dtype}"
+    push_undo_action(dataset_id, description, frame)
+    datasets[dataset_id] = updated_frame
+    _invalidate_column_cache(dataset_id)
+    _invalidate_stats_cache(dataset_id)
+    response = make_dataset_response(dataset_id, updated_frame)
+    response["message"] = f"Converted {column} to {target_dtype}."
+    return jsonify(response)
+
 
 @blueprint.post("/api/columns")
 def edit_columns():

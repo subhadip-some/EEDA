@@ -173,6 +173,53 @@ function renderTable(data) {
     renderFeatures(data.columns);
     $("#table-count").textContent = `${formatNumber(data.row_count)} rows`;
 
+    const dtypesBody = $("#column-dtypes-body");
+    dtypesBody.replaceChildren();
+    const dtypesFragment = document.createDocumentFragment();
+    const columnDtypes = data.column_dtypes ?? {};
+    data.columns.forEach((column) => {
+        const row = document.createElement("tr");
+        const nameCell = document.createElement("td");
+        nameCell.textContent = column;
+        const dtypeCell = document.createElement("td");
+        dtypeCell.textContent = columnDtypes[column] ?? "unknown";
+
+        const conversionCell = document.createElement("td");
+        const conversionControls = document.createElement("div");
+        conversionControls.className = "dtype-conversion-controls";
+        const dtypeSelect = document.createElement("select");
+        dtypeSelect.setAttribute("aria-label", `Convert ${column} to dtype`);
+        const placeholder = document.createElement("option");
+        placeholder.value = "";
+        placeholder.textContent = "Choose dtype";
+        dtypeSelect.append(placeholder);
+        [
+            ["Int64", "Integer (nullable)"],
+            ["Float64", "Float (nullable)"],
+            ["string", "String"],
+            ["boolean", "Boolean"],
+            ["datetime", "Datetime"],
+            ["category", "Category"],
+        ].forEach(([value, label]) => {
+            const option = document.createElement("option");
+            option.value = value;
+            option.textContent = label;
+            dtypeSelect.append(option);
+        });
+        const convertButton = document.createElement("button");
+        convertButton.className = "button button-subtle dtype-convert-button";
+        convertButton.type = "button";
+        convertButton.textContent = "Convert";
+        convertButton.setAttribute("aria-label", `Convert ${column}`);
+        convertButton.addEventListener("click", () => convertColumnDtype(column, dtypeSelect.value));
+        conversionControls.append(dtypeSelect, convertButton);
+        conversionCell.append(conversionControls);
+
+        row.append(nameCell, dtypeCell, conversionCell);
+        dtypesFragment.append(row);
+    });
+    dtypesBody.append(dtypesFragment);
+
     const header = $("#table-head");
     header.replaceChildren();
     const headerRow = document.createElement("tr");
@@ -558,6 +605,32 @@ async function applyMissingValueAction() {
                 : `Filled missing values in ${column} using ${action}`;
         trackAction(description, "success");
         toast(data.message || "Missing values handled.", "success");
+    } catch (error) {
+        showMessage(error.message);
+    }
+}
+
+async function convertColumnDtype(column, targetDtype) {
+    if (!state.datasetId) return;
+    if (!targetDtype) {
+        showMessage(`Choose a target dtype for ${column}.`);
+        return;
+    }
+
+    clearMessage();
+    try {
+        const data = await api("/api/convert-dtype", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                dataset_id: state.datasetId,
+                column,
+                target_dtype: targetDtype,
+            }),
+        });
+        renderTable(data);
+        trackAction(`Converted ${column} to ${targetDtype}`, "success");
+        toast(data.message || `Converted ${column} to ${targetDtype}.`, "success");
     } catch (error) {
         showMessage(error.message);
     }

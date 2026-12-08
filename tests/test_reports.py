@@ -8,6 +8,7 @@ from eeda_app import create_app
 from eeda_app.core import (
     _column_cache,
     _stats_cache,
+    data_describe,
     chart_history,
     datasets,
     original_files,
@@ -29,6 +30,38 @@ class ReportGenerationTests(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.dataset_id = response.get_json()["dataset_id"]
+
+    def test_modes_are_not_reported_for_identifier_columns(self):
+        frame = pd.DataFrame({
+            "customer_id": [101, 101, 102, 102],
+            "customerID": ["C101", "C101", "C102", "C102"],
+            "score": [1, 1, 2, 3],
+            "group": ["A", "A", "B", "B"],
+        })
+
+        statistics = data_describe(frame)
+        by_column = {item["column"]: item for item in statistics}
+
+        self.assertTrue(by_column["customer_id"]["is_identifier"])
+        self.assertEqual(by_column["customer_id"]["mode"], [])
+        self.assertTrue(by_column["customerID"]["is_identifier"])
+        self.assertEqual(by_column["customerID"]["mode"], [])
+        self.assertEqual(by_column["score"]["mode"], [1])
+        self.assertFalse(by_column["customer_id"]["is_categorical"])
+        self.assertFalse(by_column["customerID"]["is_categorical"])
+        self.assertTrue(by_column["group"]["is_categorical"])
+
+    def test_dataset_response_includes_column_dtypes(self):
+        response = self.client.get(f"/api/data?dataset_id={self.dataset_id}")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.get_json()["column_dtypes"],
+            {
+                str(column): str(dtype)
+                for column, dtype in datasets[self.dataset_id].dtypes.items()
+            },
+        )
 
     def tearDown(self):
         datasets.pop(self.dataset_id, None)

@@ -916,6 +916,43 @@ input[type="checkbox"] {
     text-align: left;
 }
 
+.dtype-table-scroll {
+    max-height: 220px;
+    overflow: auto;
+}
+
+.dtype-table th:first-child,
+.dtype-table td:first-child {
+    width: auto;
+    text-align: left;
+}
+
+.dtype-table td:nth-child(2) {
+    color: var(--violet);
+    font-family: "DM Mono", Consolas, monospace;
+}
+
+.dtype-conversion-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.dtype-conversion-controls select {
+    min-width: 150px;
+    height: 31px;
+    padding: 0 8px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    color: var(--ink);
+    background: var(--white);
+    font-size: 10px;
+}
+
+.dtype-convert-button {
+    min-height: 31px;
+}
+
 .pagination {
     display: flex;
     gap: 5px;

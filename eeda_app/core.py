@@ -62,9 +62,8 @@ def looks_like_identifier(name, series):
     return False
 
 def detect_identifier_columns(frame):
-    numeric = frame.select_dtypes(include="number")
-    return [str(column) for column in numeric.columns
-            if looks_like_identifier(column, numeric[column])]
+    return [str(column) for column in frame.columns
+            if looks_like_identifier(column, frame[column])]
 
 def classify_numeric_column(series):
     """Classify a numeric column as 'continuous', 'discrete', or None.
@@ -103,8 +102,10 @@ def detect_discrete_columns(frame):
 
 def detect_categorical_columns(frame):
     numeric = frame.select_dtypes(include="number")
+    identifier_columns = set(detect_identifier_columns(frame))
     return [str(column) for column in frame.columns
-            if column not in numeric.columns]
+            if column not in numeric.columns
+            and str(column) not in identifier_columns]
 
 def _get_numeric_frame(frame):
     """Return the numeric subset of a frame."""
@@ -223,6 +224,10 @@ def make_dataset_response(dataset_id,frame,page=0):
     return {
         "dataset_id" : dataset_id,
         "columns" : [str(column) for column in frame.columns],
+        "column_dtypes": {
+            str(column): str(dtype)
+            for column, dtype in frame.dtypes.items()
+        },
         "column_statistics": stats,
         "numeric_columns": [str(column) for column in cols["numeric_columns"]],
         "integer_columns": [str(column) for column in cols["integer_columns"]],
@@ -259,7 +264,7 @@ def data_describe(frame, cols=None):
         is_continuous = column in continuous_columns
         is_discrete = column in discrete_columns
         is_categorical = column in categorical_columns
-        modes = values.mode(dropna=True).tolist()
+        modes = [] if is_identifier else values.mode(dropna=True).tolist()
         statistics.append({
             "column": str(column),
             "is_identifier": is_identifier,
@@ -271,9 +276,9 @@ def data_describe(frame, cols=None):
             "mode": [make_json_value(value) for value in modes],
             "min":[make_json_value(values.min() if is_numeric else None)],
             "max":[make_json_value(values.max() if is_numeric else None)],
-            "std": [make_json_value(values.std() if is_numeric else None)],
-            "var": [make_json_value(values.var() if is_numeric else None)],
-            "skew": [make_json_value(values.skew() if is_numeric else None)],
+            "std": [make_json_value(values.std().round(2) if is_numeric else None)],
+            "var": [make_json_value(values.var().round(2) if is_numeric else None)],
+            "skew": [make_json_value(values.skew().round(2) if is_numeric else None)],
         })
     return statistics
 
