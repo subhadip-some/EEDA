@@ -6,9 +6,29 @@ Upload a CSV file, inspect its structure, explore statistical summaries, create 
 
 The goal is simple: spend less time writing analysis code and more time understanding the mathematics, asking meaningful questions, and interpreting what the data reveals.
 
-**Project Status:** 🚧 Actively under development. Features, improvements, and documentation are continuously evolving.
+**Project Status:** Core features implemented · Improvements ongoing and documentation are continuously evolving.
 
 **Live Application:** [https://eeda-ecwn.onrender.com](https://eeda-ecwn.onrender.com)
+
+---
+
+## Application Preview
+
+EEDA turns an uploaded dataset into a guided workflow: understand the data, clean and prepare it, then communicate insights through visualizations and reports.
+
+| Dataset overview | Interactive data preview |
+| --- | --- |
+| ![Dataset overview showing row and column counts, missing values, data quality, and column types](assets/data_overview.png) | ![Data preview displaying paginated rows and column statistics](assets/data_preview.png) |
+
+| Missing-value and category preparation | Outlier and column-type analysis |
+| --- | --- |
+| ![Data cleaning tools for missing values, encoding, and duplicate rows](assets/data_cleaning1.png) | ![Outlier detection and numeric, categorical, and identifier column classification](assets/data_cleaning2.png) |
+
+### Interactive visualization
+
+Create histograms, KDE plots, box plots, scatter plots, count plots, bar charts, and correlation heatmaps directly from the dataset.
+
+![Histogram and KDE visualization created in EEDA](assets/data_visualization.png)
 
 ---
 
@@ -127,6 +147,12 @@ EEDA/
 ├── static/
 │   ├── app.js              # Frontend interactions
 │   └── style.css           # Application styling
+├── assets/
+│   ├── data_overview.png
+│   ├── data_preview.png
+│   ├── data_cleaning1.png
+│   ├── data_cleaning2.png
+│   └── data_visualization.png
 ├── examples/
 │   └── Telco-Customer-Churn_EDA_Report.pdf
 └── README.md               # Project documentation
