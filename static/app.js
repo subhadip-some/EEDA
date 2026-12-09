@@ -284,10 +284,13 @@ function renderTable(data) {
             statistic.median,
             statistic.mode,
             statistic.min,
+            statistic.q1,
+            statistic.q3,
             statistic.max,
             statistic.std,
             statistic.var,
             statistic.skew,
+            statistic.kurtosis,
         ]
 
         values.forEach((value) => {

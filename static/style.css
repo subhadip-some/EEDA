@@ -912,7 +912,7 @@ input[type="checkbox"] {
 .statistics-table th:first-child,
 .statistics-table td:first-child {
     width: auto;
-    padding-right: 13px;
+    padding-right: 10px;
     text-align: left;
 }
 

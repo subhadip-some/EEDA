@@ -275,10 +275,13 @@ def data_describe(frame, cols=None):
             "median": make_json_value(values.median()) if is_numeric else None,
             "mode": [make_json_value(value) for value in modes],
             "min":[make_json_value(values.min() if is_numeric else None)],
+            "q1":[make_json_value(values.quantile(0.25) if is_numeric else None)],
+            "q3":[make_json_value(values.quantile(0.75) if is_numeric else None)],
             "max":[make_json_value(values.max() if is_numeric else None)],
             "std": [make_json_value(values.std().round(2) if is_numeric else None)],
             "var": [make_json_value(values.var().round(2) if is_numeric else None)],
             "skew": [make_json_value(values.skew().round(2) if is_numeric else None)],
+            "kurtosis": [make_json_value(values.kurt().round(2) if is_numeric else None)],
         })
     return statistics
 
