@@ -1,32 +1,59 @@
+# Python bytecode and caches
 __pycache__/
 *.py[cod]
 *$py.class
-*.so
-.Python
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Environment variables and local secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Build and distribution artifacts
 build/
-develop-eggs/
 dist/
-downloads/
-eggs/
-.eggs/
-parts/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
 *.egg-info/
-.installed.cfg
+.eggs/
 *.egg
+*.so
+
+# Test and coverage output
 .pytest_cache/
 .coverage
+.coverage.*
 htmlcov/
 .tox/
 .nox/
-.cache
+coverage.xml
+
+# Tool and cache directories
+.cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Local databases and uploaded data
+instance/
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs
+*.log
+
+# Editors and operating systems
 .vscode/
 .idea/
 *.swp
 *.swo
 .DS_Store
+Thumbs.db
