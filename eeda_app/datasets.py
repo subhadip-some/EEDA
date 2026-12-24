@@ -30,7 +30,8 @@ def quick_guide():
     return (
         "EEDA Quick Guide\n"
         "================\n"
-        "Upload a CSV, then choose a chart from the visualization panel.\n"
+        "Upload a dataset (CSV, Excel, TXT, JSON, TSV, or Parquet), then choose a chart\n"
+        "from the visualization panel.\n"
         "Use the Chart guide toggle below the chart controls to see what each chart does.\n"
         "Charts: Histogram + KDE, Violin, Box plot, Count plot, Scatter plot,\n"
         "Relationship chart, Line graph, Correlation heatmap, Cross-tabulation,\n"
@@ -41,34 +42,75 @@ def quick_guide():
     )
 
 @blueprint.post("/api/upload")
-def upload_csv():
+def upload_dataset():
     uploaded_file = request.files.get("file")
+
     if uploaded_file is None or not uploaded_file.filename:
-        return error_response("Choose a CSV file to upload.")
-    if not uploaded_file.filename.lower().endswith(".csv"):
-        return error_response("The uploaded file must have a .csv extension.")
+        return error_response("Choose a dataset file to upload")
+
+    filename = uploaded_file.filename
+    extension = filename.rsplit(".",1)[-1].lower()
+
+    supported_extension = {
+        "csv","xlsx","xls","json","parquet","tsv","txt"
+    }
+
+    if extension not in supported_extension:
+        return error_response("Unsupported file format.Supported file format:csv,xlsx,xls,json,parquet,tsv and txt.")
 
     try:
         raw = uploaded_file.stream.read()
-        encodings = ["utf-8","utf-8-sig","latin-1","cp1252"]
+        file_buffer = io.BytesIO(raw)
 
-        for encoding in encodings:
-            try:
-                frame = pd.read_csv(io.BytesIO(raw), encoding = encoding)
-            except UnicodeDecodeError:
-                continue
-    except (pd.errors.ParseError, pd.errors.EmptyDataError,UnicodeDecodeError,ValueError) as error:
-        return error_response(f"could not read this file:{error}")
+        if extension == "csv":
+            encodings = ["utf-8", "utf-8-sig", "latin-1", "cp1252"]
+            frame = None
+
+            for encoding in encodings:
+                try:
+                    frame = pd.read_csv(io.BytesIO(raw),encoding = encoding)
+                    break
+                except UnicodeDecodeError:
+                    continue
+            if frame is None:
+                return error_response("Could not decode csv file")
+
+        elif extension == "xlsx" or extension == "xls":
+            frame = pd.read_excel(file_buffer)
+        elif extension == "json":
+            frame = pd.read_json(file_buffer)
+        elif extension == "parquet":
+            frame = pd.read_parquet(file_buffer)
+        elif extension == "tsv":
+            frame = pd.read_csv(file_buffer, sep="\t")
+        elif extension == "txt":
+            frame = pd.read_csv(file_buffer, sep=None, engine="python")
+    except(
+        pd.errors.ParserError,
+        pd.errors.EmptyDataError,
+        UnicodeDecodeError,
+        ValueError,
+        ImportError,
+        OSError
+    ) as e:
+        return error_response(f"Could not read this file:{e}")
+    except Exception as error:
+        return error_response(f"Invalid or unsupported dataset:{error}")
 
     dataset_id = uuid.uuid4().hex
     datasets[dataset_id] = frame
     undo_stacks[dataset_id] = []
     chart_history[dataset_id] = []
     plans.pop(dataset_id, None)
-    original_files[dataset_id] = (uploaded_file.filename, raw)
+
+    original_files[dataset_id] = (filename, raw)
+
     _invalidate_column_cache(dataset_id)
     _invalidate_stats_cache(dataset_id)
-    return jsonify(make_dataset_response(dataset_id,frame))
+
+    return jsonify(make_dataset_response(dataset_id, frame))
+
+            
 
 @blueprint.get("/api/download/<dataset_id>")
 def download_csv(dataset_id):

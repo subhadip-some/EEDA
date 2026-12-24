@@ -1110,7 +1110,7 @@ async function changeColumns(action) {
 async function createChart() {
     clearMessage();
     if (!state.datasetId) {
-        showMessage("Please upload a CSV dataset first.", "error");
+        showMessage("Please upload a dataset first.", "error");
         return;
     }
     const type = $("#chart-type").value;
@@ -1347,7 +1347,7 @@ async function fetchPlan() {
 async function addPlanItem(text, kind = "custom") {
     try {
         if (!state.datasetId) {
-            showMessage("Please upload a CSV dataset before adding plan steps.", "error");
+            showMessage("Please upload a dataset before adding plan steps.", "error");
             toast("Upload a dataset first to add EDA plan steps.", "error");
             return;
         }
@@ -1403,7 +1403,7 @@ async function deletePlanItem(itemId) {
 async function generatePlanRecommendations() {
     try {
         if (!state.datasetId) {
-            showMessage("Please upload a CSV dataset before generating plan recommendations.", "error");
+            showMessage("Please upload a dataset before generating plan recommendations.", "error");
             toast("Upload a dataset first to generate EDA plan recommendations.", "error");
             return;
         }
@@ -1454,7 +1454,7 @@ function navigateToPlanItem(text) {
 
 function openReportDialog() {
     if (!state.datasetId) {
-        showMessage("Please upload a CSV dataset before generating a report.", "error");
+        showMessage("Please upload a dataset before generating a report.", "error");
         return;
     }
     const title = $("#report-title");

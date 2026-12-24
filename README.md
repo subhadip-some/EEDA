@@ -2,7 +2,7 @@
 
 EEDA is an open-source, browser-based Exploratory Data Analysis (EDA) tool designed to help students explore, understand, and prepare datasets without writing repetitive Python or statistical code.
 
-Upload a CSV file, inspect its structure, explore statistical summaries, create visualizations, handle missing values and outliers, and download your modified dataset—all through an interactive interface.
+Upload CSV, Excel (XLS/XLSX), TXT, JSON, TSV, or Parquet data, inspect its structure, explore statistical summaries, create visualizations, handle missing values and outliers, and download your modified dataset—all through an interactive interface.
 
 The goal is simple: spend less time writing analysis code and more time understanding the mathematics, asking meaningful questions, and interpreting what the data reveals.
 
@@ -34,7 +34,7 @@ Create histograms, KDE plots, box plots, scatter plots, count plots, bar charts,
 
 ## Features
 
-- **Dataset loading:** Upload CSV files up to 16 MB.
+- **Dataset loading:** Upload a dataset(csv,xlsx,xls,json,parquet,txt,tsv) up to 16 MB.
 - **Data inspection:** View shape, column names, types, missing values, duplicate rows, and summary statistics.
 - **Column classification:** Detect identifier-like, continuous, discrete, and categorical fields.
 - **Data preparation:** Filter columns, handle missing values, convert columns to nullable integer/float, string, boolean, datetime, or category types, and apply encoding options. Invalid conversions are rejected, and successful conversions can be undone.
@@ -46,7 +46,7 @@ Create histograms, KDE plots, box plots, scatter plots, count plots, bar charts,
 ### Typical workflow
 
 1. Start with a question about the dataset.
-2. Upload a CSV file and review the overview.
+2. Upload a dataset and review the overview.
 3. Inspect column types and summary statistics.
 4. Clean and prepare the data as needed.
 5. Explore relationships and distributions with charts.

@@ -63,12 +63,12 @@
           <div class="upload-copy">
             <span class="section-kicker">STEP 01 <span>·</span> START WITH A DATASET</span>
             <h2 id="upload-title">Bring your data in</h2>
-            <p>Upload a CSV to begin exploring. Your original file stays untouched.</p>
+            <p>Upload a dataset to begin exploring. Your original file stays untouched.</p>
           </div>
           <form id="upload-form" class="upload-form">
-            <label class="file-picker" for="file-input"><span aria-hidden="true">＋</span> Choose CSV</label>
-            <input id="file-input" name="file" type="file" accept=".csv,text/csv" required>
-            <span class="file-hint">CSV · up to 16 MB</span>
+            <label class="file-picker" for="file-input"><span aria-hidden="true">＋</span> Choose dataset</label>
+            <input id="file-input" name="file" type="file" accept=".csv,.xlsx,.xls,.txt,.json,.parquet,.tsv" required>
+            <span class="file-hint">CSV · XLS/XLSX · TXT · JSON · TSV · Parquet · up to 16 MB</span>
           </form>
         </section>
 
@@ -719,6 +719,6 @@
       </div>
     </form>
   </dialog>
-  <script src="{{ url_for('static', filename='app.js', v=2) }}" defer></script>
+  <script src="{{ url_for('static', filename='app.js', v=3) }}" defer></script>
 </body>
 </html>
