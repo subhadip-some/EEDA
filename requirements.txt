@@ -3,6 +3,9 @@ matplotlib
 numpy
 pandas
 seaborn
+openpyxl
+xlrd
+pyarrow
 reportlab
 scipy
 gunicorn
