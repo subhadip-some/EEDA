@@ -278,10 +278,10 @@ def data_describe(frame, cols=None):
             "q1":[make_json_value(values.quantile(0.25) if is_numeric else None)],
             "q3":[make_json_value(values.quantile(0.75) if is_numeric else None)],
             "max":[make_json_value(values.max() if is_numeric else None)],
-            "std": [make_json_value(values.std().round(2) if is_numeric else None)],
-            "var": [make_json_value(values.var().round(2) if is_numeric else None)],
-            "skew": [make_json_value(values.skew().round(2) if is_numeric else None)],
-            "kurtosis": [make_json_value(values.kurt().round(2) if is_numeric else None)],
+            "std": [make_json_value(round(float(values.std()), 2)) if is_numeric and pd.notna(values.std()) else None],
+            "var": [make_json_value(round(float(values.var()), 2)) if is_numeric and pd.notna(values.var()) else None],
+            "skew": [make_json_value(round(float(values.skew()), 2)) if is_numeric and pd.notna(values.skew()) else None],
+            "kurtosis": [make_json_value(round(float(values.kurt()), 2)) if is_numeric and pd.notna(values.kurt()) else None],
         })
     return statistics
 

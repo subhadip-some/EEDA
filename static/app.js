@@ -131,6 +131,58 @@ function formatStatistic(value) {
     return String(value);
 }
 
+function setSelectOptions(select, values, placeholder = "") {
+    if (!select) return;
+    const previous = select.value;
+    select.replaceChildren();
+    if (placeholder) {
+        const option = document.createElement("option");
+        option.value = "";
+        option.textContent = placeholder;
+        select.append(option);
+    }
+    values.forEach((value) => {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = value;
+        select.append(option);
+    });
+    if ([...select.options].some((option) => option.value === previous)) {
+        select.value = previous;
+    }
+}
+
+function updateCategoricalFeatureControls() {
+    const operation = $("#categorical-feature-operation").value;
+    $("#categorical-feature-text-wrap").hidden = !["prefix", "suffix"].includes(operation);
+    $("#categorical-feature-find-wrap").hidden = operation !== "replace";
+    $("#categorical-feature-replacement-wrap").hidden = operation !== "replace";
+    $("#categorical-feature-second-wrap").hidden = operation !== "concatenate";
+    $("#categorical-feature-separator-wrap").hidden = operation !== "concatenate";
+    $("#categorical-feature-start-wrap").hidden = operation !== "extract";
+    $("#categorical-feature-length-wrap").hidden = operation !== "extract";
+}
+
+function updateNumericFeatureControls() {
+    const operation = $("#numeric-feature-operation").value;
+    const unary = ["log", "log10", "sqrt", "absolute"].includes(operation);
+    $("#numeric-feature-operand-wrap").hidden = unary;
+    if (operation === "round") {
+        $("#numeric-feature-operand-column").hidden = true;
+    } else if (!unary) {
+        $("#numeric-feature-operand-column").hidden = false;
+    }
+}
+
+function renderFeatureEngineering() {
+    setSelectOptions($("#numeric-feature-source"), state.numericColumns);
+    setSelectOptions($("#numeric-feature-operand-column"), state.numericColumns, "Use number");
+    setSelectOptions($("#categorical-feature-source"), state.categoricalColumns);
+    setSelectOptions($("#categorical-feature-second"), state.columns, "Choose column");
+    updateNumericFeatureControls();
+    updateCategoricalFeatureControls();
+}
+
 function renderStats(data) {
     const stats = [
         ["ROWS", formatNumber(data.row_count)],
@@ -219,6 +271,7 @@ function renderTable(data) {
         dtypesFragment.append(row);
     });
     dtypesBody.append(dtypesFragment);
+    renderFeatureEngineering();
 
     const header = $("#table-head");
     header.replaceChildren();
@@ -1624,6 +1677,80 @@ function renderCrosstabTable(result) {
     totalRow.append(tdGrandTotal);
     tbody.append(totalRow);
 }
+
+function setFeatureEngineeringTab(kind) {
+    const numeric = kind === "numeric";
+    $("#numeric-feature-panel").hidden = !numeric;
+    $("#categorical-feature-panel").hidden = numeric;
+    $("#numeric-feature-tab").classList.toggle("active", numeric);
+    $("#categorical-feature-tab").classList.toggle("active", !numeric);
+    $("#numeric-feature-tab").setAttribute("aria-selected", String(numeric));
+    $("#categorical-feature-tab").setAttribute("aria-selected", String(!numeric));
+}
+
+async function createNumericFeature() {
+    if (!state.datasetId) return;
+    const operation = $("#numeric-feature-operation").value;
+    const operandColumn = operation === "round" ? "" : $("#numeric-feature-operand-column").value;
+    const payload = {
+        dataset_id: state.datasetId,
+        kind: "numeric",
+        source_column: $("#numeric-feature-source").value,
+        operation,
+        target_column: $("#numeric-feature-target").value,
+        operand_number: $("#numeric-feature-operand-number").value,
+        operand_column: operandColumn,
+    };
+    try {
+        const data = await api("/api/feature-engineering", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+        });
+        renderTable(data);
+        trackAction(data.message || "Created numeric feature", "success");
+        toast(data.message || "Created numeric feature.", "success");
+    } catch (error) {
+        showMessage(error.message);
+    }
+}
+
+async function createCategoricalFeature() {
+    if (!state.datasetId) return;
+    const payload = {
+        dataset_id: state.datasetId,
+        kind: "categorical",
+        source_column: $("#categorical-feature-source").value,
+        operation: $("#categorical-feature-operation").value,
+        target_column: $("#categorical-feature-target").value,
+        text: $("#categorical-feature-text").value,
+        find_text: $("#categorical-feature-find").value,
+        replacement_text: $("#categorical-feature-replacement").value,
+        second_column: $("#categorical-feature-second").value,
+        separator: $("#categorical-feature-separator").value,
+        start: $("#categorical-feature-start").value,
+        length: $("#categorical-feature-length").value,
+    };
+    try {
+        const data = await api("/api/feature-engineering", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+        });
+        renderTable(data);
+        trackAction(data.message || "Created string feature", "success");
+        toast(data.message || "Created string feature.", "success");
+    } catch (error) {
+        showMessage(error.message);
+    }
+}
+
+$("#numeric-feature-tab").addEventListener("click", () => setFeatureEngineeringTab("numeric"));
+$("#categorical-feature-tab").addEventListener("click", () => setFeatureEngineeringTab("categorical"));
+$("#numeric-feature-operation").addEventListener("change", updateNumericFeatureControls);
+$("#categorical-feature-operation").addEventListener("change", updateCategoricalFeatureControls);
+$("#create-numeric-feature").addEventListener("click", createNumericFeature);
+$("#create-categorical-feature").addEventListener("click", createCategoricalFeature);
 
 $("#upload-form").addEventListener("submit", (event) => event.preventDefault());
 $("#file-input").addEventListener("change", (event) => uploadFile(event.target.files[0]));

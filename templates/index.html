@@ -121,6 +121,68 @@
             </div>
           </div>
 
+          <div class="feature-card" id="feature-engineering-card">
+            <div class="feature-heading">
+              <div>
+                <div class="table-title"><span class="table-spark">✳</span><strong>Feature engineering</strong></div>
+                <p class="section-description">Create a numeric calculation or string transformation as a new column.</p>
+              </div>
+            </div>
+            <div class="feature-engineering-tabs" role="tablist" aria-label="Feature engineering type">
+              <button class="feature-engineering-tab active" id="numeric-feature-tab" type="button" role="tab" aria-selected="true">Numeric</button>
+              <button class="feature-engineering-tab" id="categorical-feature-tab" type="button" role="tab" aria-selected="false">Categorical / string</button>
+            </div>
+            <div class="feature-engineering-panel" id="numeric-feature-panel">
+              <div class="feature-engineering-grid">
+                <label>Source column<select id="numeric-feature-source"></select></label>
+                <label>Operation<select id="numeric-feature-operation">
+                  <option value="add">Add</option>
+                  <option value="subtract">Subtract</option>
+                  <option value="multiply">Multiply</option>
+                  <option value="divide">Divide</option>
+                  <option value="power">Power</option>
+                  <option value="log">Natural logarithm</option>
+                  <option value="log10">Base-10 logarithm</option>
+                  <option value="sqrt">Square root</option>
+                  <option value="absolute">Absolute value</option>
+                  <option value="round">Round</option>
+                </select></label>
+                <label id="numeric-feature-operand-wrap">Number / operand column
+                  <input id="numeric-feature-operand-number" type="number" step="any" value="0">
+                  <select id="numeric-feature-operand-column" aria-label="Operand column"></select>
+                </label>
+                <label>New feature name<input id="numeric-feature-target" type="text" maxlength="120" placeholder="e.g. revenue_log"></label>
+              </div>
+              <button class="button button-primary" id="create-numeric-feature" type="button">Create numeric feature</button>
+            </div>
+            <div class="feature-engineering-panel" id="categorical-feature-panel" hidden>
+              <div class="feature-engineering-grid">
+                <label>Source column<select id="categorical-feature-source"></select></label>
+                <label>Operation<select id="categorical-feature-operation">
+                  <option value="uppercase">Uppercase</option>
+                  <option value="lowercase">Lowercase</option>
+                  <option value="trim">Trim whitespace</option>
+                  <option value="title">Title case</option>
+                  <option value="length">String length</option>
+                  <option value="replace">Replace text</option>
+                  <option value="prefix">Add prefix</option>
+                  <option value="suffix">Add suffix</option>
+                  <option value="concatenate">Concatenate columns</option>
+                  <option value="extract">Extract substring</option>
+                </select></label>
+                <label id="categorical-feature-text-wrap">Text<input id="categorical-feature-text" type="text"></label>
+                <label id="categorical-feature-find-wrap" hidden>Find text<input id="categorical-feature-find" type="text"></label>
+                <label id="categorical-feature-replacement-wrap" hidden>Replacement text<input id="categorical-feature-replacement" type="text"></label>
+                <label id="categorical-feature-second-wrap" hidden>Second column<select id="categorical-feature-second"></select></label>
+                <label id="categorical-feature-separator-wrap" hidden>Separator<input id="categorical-feature-separator" type="text"></label>
+                <label id="categorical-feature-start-wrap" hidden>Start index<input id="categorical-feature-start" type="number" value="0"></label>
+                <label id="categorical-feature-length-wrap" hidden>Length<input id="categorical-feature-length" type="number" value="1" min="0"></label>
+                <label>New feature name<input id="categorical-feature-target" type="text" maxlength="120" placeholder="e.g. name_clean"></label>
+              </div>
+              <button class="button button-primary" id="create-categorical-feature" type="button">Create string feature</button>
+            </div>
+          </div>
+
           <div class="data-card">
             <div class="data-toolbar">
               <div class="table-title"><span class="table-spark">✳</span><strong>Data preview</strong><span class="row-count" id="table-count"></span></div>

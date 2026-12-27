@@ -1,6 +1,5 @@
 import io
 import uuid
-
 import pandas as pd
 from flask import Blueprint, jsonify, render_template, request, send_file
 
@@ -61,14 +60,13 @@ def upload_dataset():
     try:
         raw = uploaded_file.stream.read()
         file_buffer = io.BytesIO(raw)
-
         if extension == "csv":
             encodings = ["utf-8", "utf-8-sig", "latin-1", "cp1252"]
             frame = None
 
             for encoding in encodings:
                 try:
-                    frame = pd.read_csv(io.BytesIO(raw),encoding = encoding)
+                    frame = pd.read_csv(file_buffer,encoding = encoding)
                     break
                 except UnicodeDecodeError:
                     continue
@@ -107,6 +105,7 @@ def upload_dataset():
 
     _invalidate_column_cache(dataset_id)
     _invalidate_stats_cache(dataset_id)
+
 
     return jsonify(make_dataset_response(dataset_id, frame))
 

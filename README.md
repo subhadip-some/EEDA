@@ -34,10 +34,11 @@ Create histograms, KDE plots, box plots, scatter plots, count plots, bar charts,
 
 ## Features
 
-- **Dataset loading:** Upload a dataset(csv,xlsx,xls,json,parquet,txt,tsv) up to 16 MB.
+- **Dataset loading:** Upload CSV, Excel (`.xlsx`/`.xls`), TXT, JSON, TSV, or Parquet datasets up to 16 MB.
 - **Data inspection:** View shape, column names, types, missing values, duplicate rows, and summary statistics.
 - **Column classification:** Detect identifier-like, continuous, discrete, and categorical fields.
 - **Data preparation:** Filter columns, handle missing values, convert columns to nullable integer/float, string, boolean, datetime, or category types, and apply encoding options. Invalid conversions are rejected, and successful conversions can be undone.
+- **Feature engineering:** Create numeric features using arithmetic operations, powers, logarithms, square roots, absolute values, or rounding, and create string features using case, trimming, replacement, prefix/suffix, concatenation, substring extraction, or length operations. New features can be undone with the normal action-history workflow.
 - **Action tracking:** Undo edits, compare states, and reset the working dataset.
 - **Visualization tools:** Generate histograms, KDE plots, violin plots, box plots, count plots, scatter plots, stacked and grouped bar plots, strip plots, bar plots, line charts, and correlation heatmaps.
 - **Outlier handling:** Detect and treat outliers using common statistical methods.
@@ -49,9 +50,10 @@ Create histograms, KDE plots, box plots, scatter plots, count plots, bar charts,
 2. Upload a dataset and review the overview.
 3. Inspect column types and summary statistics.
 4. Clean and prepare the data as needed.
-5. Explore relationships and distributions with charts.
-6. Generate an EDA report with your objective, chart interpretations, and recommendations.
-7. Interpret the results and export the cleaned dataset.
+5. Create numeric or string features when useful.
+6. Explore relationships and distributions with charts.
+7. Generate an EDA report with your objective, chart interpretations, and recommendations.
+8. Interpret the results and export the cleaned dataset.
 
 ---
 
@@ -139,14 +141,21 @@ EEDA/
 │   ├── core.py             # Dataset state and dataframe helpers
 │   ├── datasets.py         # Upload, download, and data retrieval
 │   ├── edits.py            # Data edits and undo
+│   ├── feature_engineering.py  # Numeric and string feature creation
 │   ├── analysis.py         # Outlier operations and cross-tabulation
-│   └── charts.py           # Chart generation
+│   ├── charts.py           # Chart generation
+│   ├── planning.py         # EDA planning endpoints
+│   └── reports.py          # PDF report generation
 ├── requirements.txt        # Python dependencies
 ├── templates/
 │   └── index.html          # Main application interface
 ├── static/
 │   ├── app.js              # Frontend interactions
 │   └── style.css           # Application styling
+├── tests/
+│   ├── test_charts.py
+│   ├── test_dtype_conversion.py
+│   └── test_reports.py
 ├── assets/
 │   ├── data_overview.png
 │   ├── data_preview.png
@@ -155,6 +164,7 @@ EEDA/
 │   └── data_visualization.png
 ├── examples/
 │   └── Telco-Customer-Churn_EDA_Report.pdf
+├── render.yaml             # Render deployment configuration
 └── README.md               # Project documentation
 ```
 
@@ -191,9 +201,9 @@ Charts are exploratory aids. Correlation does not imply causation, and visual pa
 
 ---
 
-## CSV Handling and Session Behavior
+## File Handling and Session Behavior
 
-- Uploaded files must be CSV files with column names in the first row.
+- Supported uploads are CSV, Excel (`.xlsx`/`.xls`), TXT, JSON, TSV, and Parquet. Delimited text files should contain column names in the first row.
 - Files larger than 16 MB are not accepted.
 - Uploaded data is kept in memory for the active session only.
 - Data and changes are lost when the application stops.
